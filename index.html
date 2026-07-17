@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Products</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <h1>Discover Products</h1>
+
+    <div class="controls">
+      <input
+        type="text"
+        id="searchInput"
+        placeholder="Search for anything..."
+      />
+
+      <select id="priceFilter">
+        <option value="">All Prices</option>
+        <option value="0.99 - 99.99">0.99 - 99.99</option>
+        <option value="100 - 599.99">100 - 599.99</option>
+        <option value="600 - 999.99">600 - 999.99</option>
+        <option value="1000 - 4999.99">1000 - 4999.99</option>
+      </select>
+
+      <button onclick="filterProducts()">Search</button>
+    </div>
+
+    <div id="productsDiv"></div>
+
+    <script>
+      let Products = null;
+
+      async function getAllProducts() {
+        const response = await fetch("https://dummyjson.com/products");
+        const data = await response.json();
+        Products = data.products;
+        displayProducts(Products);
+      }
+
+      function displayProducts(products) {
+        const productsDiv = document.getElementById("productsDiv");
+
+        const view = products.map((product) => `
+        <div class="productCard">
+            <img src="${product.images[0]}" alt="${product.title}">
+            <div class="details">
+                <h3>${product.title}</h3>
+                <p class="price">$${product.price}</p>
+                <p>${product.category}</p>
+            </div>
+        </div>`,).join("");
+
+        productsDiv.innerHTML = view;
+      }
+
+      function filterProducts() {
+        const searchText = document.getElementById("searchInput").value.toUpperCase().trim();
+
+        const priceRange = document.getElementById("priceFilter").value;
+
+        let filtered = Products;
+
+        if (searchText !== "") {
+          filtered = filtered.filter((product) =>product.title.toUpperCase().includes(searchText),);
+        }
+
+        if (priceRange) {
+          if (priceRange === "0.99 - 99.99") {
+            filtered = filtered.filter(
+              (p) => p.price >= 0.99 && p.price <= 99.99,
+            );
+          } else if (priceRange === "100 - 599.99") {
+            filtered = filtered.filter(
+              (p) => p.price >= 100 && p.price <= 599.99,
+            );
+          } else if (priceRange === "600 - 999.99") {
+            filtered = filtered.filter(
+              (p) => p.price >= 600 && p.price <= 999.99,
+            );
+          } else if (priceRange === "1000 - 4999.99") {
+            filtered = filtered.filter(
+              (p) => p.price >= 1000 && p.price <= 4999.99,
+            );
+          }
+        }
+
+        displayProducts(filtered);
+      }
+
+      getAllProducts();
+    </script>
+  </body>
+</html>
